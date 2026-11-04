@@ -23,28 +23,14 @@
   object-fit:contain!important;object-position:center top!important;border-radius:0!important;background:#090a08!important
 }
 
-/* Cover the baked-in generated label with a cleaner retail label. */
-.diwali-year-mask{
-  position:absolute;z-index:20;left:5.0%;top:7.05%;min-width:17.9%;height:5.5%;
-  display:flex;align-items:center;justify-content:center;padding:0 1.1%;border-radius:999px;
-  border:1px solid rgba(238,202,117,.34);background:linear-gradient(180deg,rgba(83,54,12,.98),rgba(56,35,8,.99));
-  color:#fff5d6;box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.08);
-  font:800 clamp(9px,1.15vw,20px)/1 Manrope,sans-serif;letter-spacing:.10em;white-space:nowrap;pointer-events:none
-}
-
 @media (min-width:641px) and (max-width:1024px){
   .ttw-diwali-banner main>.original-product-banner.poster-banner:first-child{margin-bottom:28px!important}
-  .diwali-year-mask{left:5%;top:7.05%;min-width:18.2%;height:5.6%;font-size:clamp(8px,1.25vw,13px)}
-}
+  }
 
 @media (max-width:640px){
   .ttw-diwali-banner main>.original-product-banner.poster-banner:first-child{margin-bottom:20px!important;background:#100a04!important}
   .ttw-diwali-banner main>.original-product-banner.poster-banner:first-child .opb-poster-image{
     width:100%!important;height:auto!important;object-fit:contain!important;object-position:center top!important
-  }
-  .diwali-year-mask{
-    left:6.5%;top:4.15%;min-width:39.5%;height:4.05%;padding:0 3%;border-color:rgba(236,201,117,.28);
-    font-size:clamp(8px,3vw,13px);letter-spacing:.08em
   }
 }
 

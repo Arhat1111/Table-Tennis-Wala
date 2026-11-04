@@ -1,0 +1,2 @@
+Removed the erroneous brown DIWALI 2026 overlay from the homepage hero.
+The responsive embedded desktop/mobile Diwali poster remains unchanged.
