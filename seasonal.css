@@ -47,3 +47,42 @@
     font-size:clamp(8px,3vw,13px);letter-spacing:.08em
   }
 }
+
+
+/* ==========================================================================
+   HERO POSTER DEPLOYMENT FIX V3
+   Both Diwali banner images are embedded directly in index.html.
+   No external asset path is required for the homepage hero.
+   ========================================================================== */
+
+.ttw-diwali-banner .diwali-embedded-poster{
+  display:block !important;
+  width:100% !important;
+  height:auto !important;
+  overflow:hidden !important;
+  background:#090a08 !important;
+}
+
+.ttw-diwali-banner .diwali-poster-desktop{
+  display:block !important;
+  width:100% !important;
+  height:auto !important;
+}
+
+.ttw-diwali-banner .diwali-poster-mobile{
+  display:none !important;
+  width:100% !important;
+  height:auto !important;
+}
+
+@media (max-width:640px){
+  .ttw-diwali-banner .diwali-poster-desktop{
+    display:none !important;
+  }
+
+  .ttw-diwali-banner .diwali-poster-mobile{
+    display:block !important;
+    width:100% !important;
+    height:auto !important;
+  }
+}
