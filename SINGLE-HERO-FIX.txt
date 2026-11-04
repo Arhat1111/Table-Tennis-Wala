@@ -1,0 +1,7 @@
+Fixed the mobile duplicate hero issue.
+
+Cause: an older !important CSS rule forced both desktop and mobile IMG elements to display.
+Fix: replaced the two IMG elements with one responsive <picture> element.
+Mobile <= 640px uses the portrait Diwali image.
+Desktop/tablet uses the landscape Diwali image.
+Only one hero image can render at a time.

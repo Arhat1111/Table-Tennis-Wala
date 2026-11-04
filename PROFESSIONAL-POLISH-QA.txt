@@ -1,0 +1,11 @@
+TABLE TENNIS WALA — DIWALI PROFESSIONAL POLISH
+
+Fixed:
+- Removed baked 'DIWALI EDIT · 2026' badge and line from desktop hero artwork.
+- Removed baked badge and line from mobile hero artwork.
+- Re-embedded cleaned responsive hero images directly into index.html.
+- Removed prototype/meta copy such as 'cleaner layout' and 'minimal look'.
+- Reworded generic brand-card copy to sound like a real retail catalogue.
+- Checked all HTML files for missing local src/href references.
+- Checked script.js syntax.
+- No Supabase/admin/cart/checkout logic changed.
