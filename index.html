@@ -4,17 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Table Tennis Wala — Table Tennis Ecommerce</title>
+  <title>Table Tennis Wala — Diwali 2026</title>
   <meta name="description" content="Minimal ecommerce website for Table Tennis Wala with multi-brand products and custom racket builds." />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="seasonal.css" />
   <link rel="preconnect" href="https://tse4.mm.bing.net" crossorigin>
   <link rel="preconnect" href="https://wsrv.nl" crossorigin>
   <link rel="preconnect" href="https://jfyhasxdlrdntzmqoppf.supabase.co" crossorigin>
   <link rel="dns-prefetch" href="//tse4.mm.bing.net">
   <link rel="dns-prefetch" href="//wsrv.nl">
-  <link rel="preload" as="image" href="assets/banners/home-banner.png" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/banners/diwali-hero-desktop.webp" fetchpriority="high">
 </head>
-<body data-page="home">
+<body data-page="home" class="ttw-diwali-banner">
 <input type="checkbox" id="navToggle" class="css-nav-toggle" aria-hidden="true">
 
 <header class="site-header css-navbar" id="top">
@@ -122,11 +123,13 @@
 
 <main>
 <section class="original-product-banner poster-banner poster-banner-home reveal" aria-label="Premium Table Tennis Gear banner for Table Tennis Wala">
+  <div class="diwali-year-mask" aria-hidden="true">DIWALI 2026</div>
   <a class="opb-poster-link" href="products.html" aria-label="Shop all products from this banner">
     <picture class="opb-poster-media">
-      <source media="(max-width: 640px)" srcset="assets/banners/home-banner-mobile.webp" />
-      <source media="(max-width: 1024px)" srcset="assets/banners/home-banner-tablet.webp" />
-      <img class="opb-poster-image" src="assets/banners/home-banner.png" alt="Premium Table Tennis Gear banner for Table Tennis Wala" loading="eager" />
+      <source media="(max-width: 640px)" srcset="assets/banners/diwali-hero-mobile.webp" type="image/webp" />
+      <source media="(max-width: 1024px)" srcset="assets/banners/diwali-hero-desktop.webp" type="image/webp" />
+      <source media="(min-width: 1025px)" srcset="assets/banners/diwali-hero-desktop.webp" type="image/webp" />
+      <img class="opb-poster-image" src="assets/banners/diwali-hero-desktop.png" alt="Table Tennis Wala premium Diwali table tennis gear banner" loading="eager" decoding="sync" fetchpriority="high" width="1672" height="941" />
     </picture>
   </a>
 </section>
