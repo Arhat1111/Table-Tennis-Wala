@@ -19698,15 +19698,21 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getSiteContent() {
+    const saved = safeJSON(CONTENT_KEY, {}) || {};
+    const savedPhone = String(saved.phone || "").replace(/\D/g, "");
+    // Keep existing administrator edits, but retire the former contact number.
+    const phone = !savedPhone || /^(?:91)?9558187425$/.test(savedPhone)
+      ? "+91 72019 96720" : saved.phone;
     return {
       announcement: "NO RETURN AND EXCHANGE POLICY",
       heroTitle: "",
       heroSubtitle: "",
-      phone: "+91 95581 87425",
+      phone: "+91 72019 96720",
       whatsapp: "917201996720",
       orderWhatsapp: "917201996720",
       orderEmail: "orders@tabletenniswala.in",
-      ...safeJSON(CONTENT_KEY, {})
+      ...saved,
+      phone
     };
   }
 
@@ -20280,7 +20286,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* FINAL: full-site category/filter cleanup, order WhatsApp number and customer email confirmation */
 (function () {
   const FINAL_ORDER_WHATSAPP = "917201996720";
-  const FINAL_ORDER_PHONE_DISPLAY = "+91 95581 87425";
+  const FINAL_ORDER_PHONE_DISPLAY = "+91 72019 96720";
   const PRODUCT_STORAGE_KEYS = ["ttw-admin-products", "table-tennis-wala-admin-products"];
 
   function canonicalCategory(product) {
