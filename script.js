@@ -14919,7 +14919,7 @@ function needsRubberColour(product) {
 }
 
 function getAdminProducts() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_PRODUCTS) || "[]"); }
+  try { return window.ttwCloudProductSnapshot || JSON.parse(localStorage.getItem(STORAGE_PRODUCTS) || "[]"); }
   catch { return []; }
 }
 function saveAdminProducts(products) { localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products)); }
@@ -15921,17 +15921,17 @@ function initAdminProductForm() {
     alert(data);
     showToast("Product JSON copied");
   });
-  document.getElementById("importProducts")?.addEventListener("click", () => {
+  document.getElementById("importProducts")?.addEventListener("click", async () => {
     try {
       const incoming = JSON.parse(document.getElementById("importProductsInput").value || "[]");
       if (!Array.isArray(incoming)) throw new Error("Invalid");
-      saveAdminProducts(incoming);
+      await window.ttwCloudSync.importProducts(incoming);
       document.getElementById("importProductsInput").value = "";
       renderAdminProducts();
       renderHomeProducts();
       showToast("Products imported");
     } catch {
-      showToast("Invalid JSON");
+      showToast("Import failed. Check the JSON and admin connection.");
     }
   });
 
@@ -16430,7 +16430,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function ttwProducts() {
     let admin = [];
     try { admin = JSON.parse(localStorage.getItem("ttw-admin-products") || "[]"); } catch (e) { admin = []; }
-    return [...seedProducts, ...admin];
+    return getProducts();
   }
   function ttwFallback(product) {
     return `<div class="product-art art-${product.category || "rackets"}" style="--product-color:${product.color || "#d7ff3f"}"></div>`;
@@ -16576,7 +16576,7 @@ document.addEventListener("DOMContentLoaded", () => {
       admin = [];
     }
 
-    return [...base, ...admin];
+    return getProducts();
   }
 
   function titleCase(value) {
@@ -17415,6 +17415,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function update(){let lines=document.getElementById("vcSummaryLines"),t=document.getElementById("vcTotal"),ht=document.getElementById("vcHeroTotal"); if(lines)lines.innerHTML=[line("Blade",S.sel.blade),line("Forehand",S.sel.forehand,S.colour.forehand),line("Backhand",S.sel.backhand,S.colour.backhand),`<div class="vc-line"><span>Accessories</span><strong>${S.sel.accessories.length?S.sel.accessories.map(x=>x.name).join(", "):"None selected"}<small>${money(S.sel.accessories.reduce((a,p)=>a+Number(p.price||0),0))}</small></strong></div>`,`<div class="vc-line"><span>Assembly</span><strong>${S.service.name}<small>${money(S.service.price)}</small></strong></div>`].join(""); if(t)t.textContent=money(total()); if(ht)ht.textContent=money(total()); let fh=document.querySelector(".vc-fh"),bh=document.querySelector(".vc-bh"); if(fh)fh.style.background=S.colour.forehand==="Red"?"#d8312b":"#111311"; if(bh)bh.style.background=S.colour.backhand==="Red"?"#d8312b":"#111311"}
   function render(slot){makeTabs(slot); cards(slot)}
   function init(){if(!document.querySelector(".vc-section"))return; Object.keys(cfg).forEach(render); update(); document.addEventListener("click",e=>{let tab=e.target.closest(".vc-tab"); if(tab){let s=tab.dataset.tabSlot; S.brand[s]=tab.dataset.brand; if(s!=="accessories")S.sel[s]=null; render(s); update(); return} let col=e.target.closest(".vc-colours button"); if(col){let s=col.closest(".vc-colours").dataset.colSlot; S.colour[s]=col.dataset.colour; cards(s); update(); return} let card=e.target.closest(".vc-card"); if(card){let s=card.dataset.cardSlot,p=byId(card.dataset.id); if(!p)return; if(s==="accessories"){let has=S.sel.accessories.some(x=>x.id===p.id); if(has)S.sel.accessories=S.sel.accessories.filter(x=>x.id!==p.id); else if(S.sel.accessories.length<6)S.sel.accessories.push(p); else if(typeof showToast==="function")showToast("You can select up to 6 accessories")}else S.sel[s]=p; cards(s); update(); return} let sv=e.target.closest(".vc-service"); if(sv){document.querySelectorAll(".vc-service").forEach(b=>b.classList.remove("active")); sv.classList.add("active"); S.service={name:sv.dataset.name,price:Number(sv.dataset.price||0)}; update(); return}}); document.getElementById("vcAddCart")?.addEventListener("click",()=>{if(!S.sel.blade||!S.sel.forehand||!S.sel.backhand){if(typeof showToast==="function")showToast("Please select blade and both rubbers");else alert("Please select blade and both rubbers");return} let details=[`Blade: ${S.sel.blade.name}`,`Forehand: ${S.sel.forehand.name} (${S.colour.forehand})`,`Backhand: ${S.sel.backhand.name} (${S.colour.backhand})`,S.sel.accessories.length?`Accessories: ${S.sel.accessories.map(x=>x.name).join(", ")}`:"Accessories: None",`Assembly: ${S.service.name}`].join("<br>"); let item={id:`visual-custom-${Date.now()}`,name:"Custom Table Tennis Racket Build",brand:"custom",category:"rackets",price:total(),image:S.sel.blade.image||S.sel.forehand.image||"",details,custom:true}; if(typeof addToCart==="function")addToCart(item); else{let c=JSON.parse(localStorage.getItem("spinhaus-cart-v2")||"[]");c.push({...item,quantity:1});localStorage.setItem("spinhaus-cart-v2",JSON.stringify(c))} if(typeof openCart==="function")openCart()})}
+  document.addEventListener("ttw:cloud-products-updated",()=>{ if(!document.querySelector(".vc-section"))return; for(const slot of ["blade","forehand","backhand"]) if(S.sel[slot]) S.sel[slot]=byId(S.sel[slot].id)||null; S.sel.accessories=S.sel.accessories.map(p=>byId(p.id)).filter(Boolean); Object.keys(cfg).forEach(render); update(); });
   document.addEventListener("DOMContentLoaded",()=>setTimeout(init,80));
 })();
 
@@ -17893,7 +17894,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       admin = [];
     }
-    return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+    return getProducts();
   }
 
   function checkedFinal(name) {
@@ -18158,7 +18159,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       admin = [];
     }
-    return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+    return getProducts();
   }
 
   function currentBrandPage() {
@@ -18504,7 +18505,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       admin = [];
     }
-    return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+    return getProducts();
   }
 
   function isRubber(product) {
@@ -18764,7 +18765,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       admin = [];
     }
-    return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+    return getProducts();
   }
 
   function cardImageFinal(product) {
@@ -19002,7 +19003,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const RUBBER_COLOURS = { red: { label: "Red", hex: "#e3342f" }, black: { label: "Black", hex: "#111311" } };
   function money(value){try{return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Number(value||0));}catch(e){return "₹"+Number(value||0).toLocaleString("en-IN");}}
   function cap(value){return String(value||"").replace(/-/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
-  function allProducts(){let admin=[];try{admin=JSON.parse(localStorage.getItem("ttw-admin-products")||localStorage.getItem("table-tennis-wala-admin-products")||"[]");}catch(e){admin=[];}return [...(typeof seedProducts!=="undefined"?seedProducts:[]),...admin];}
+  function allProducts(){let admin=[];try{admin=JSON.parse(localStorage.getItem("ttw-admin-products")||localStorage.getItem("table-tennis-wala-admin-products")||"[]");}catch(e){admin=[];}return getProducts();}
   function isRubber(product){return String(product?.category||"").toLowerCase()==="rubbers";}
   function maxThickness(product){return product.maxThickness||product.thickness||"MAX";}
   function image(product){if(typeof productArtwork==="function")return productArtwork(product);if(product.image){const fallback=product.fallbackImage?`this.onerror=null;this.src='${product.fallbackImage}';`:`this.onerror=null;this.style.display='none';`;return `<img src="${product.image}" alt="${product.name}" loading="lazy" referrerpolicy="no-referrer" onerror="${fallback}">`;}return "";}
@@ -19042,7 +19043,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       admin = [];
     }
-    return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+    return getProducts();
   }
 
   function isRubber(product) {
@@ -19253,7 +19254,7 @@ document.addEventListener("DOMContentLoaded", () => {
       admin = [];
     }
     try {
-      return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+      return getProducts();
     } catch (error) {
       return admin;
     }
@@ -19439,7 +19440,7 @@ document.addEventListener("DOMContentLoaded", () => {
       admin = JSON.parse(localStorage.getItem("ttw-admin-products") || "[]");
     } catch (error) {}
     try {
-      return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+      return getProducts();
     } catch (error) {
       return admin;
     }
@@ -20042,7 +20043,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function cap(value) { return String(value || "").replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()); }
   function safeJSON(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); } catch (e) { return fallback; } }
   function orders() { return safeJSON(ORDER_KEY, []); }
-  function allProducts() { let admin = safeJSON(PRODUCT_KEY, []); try { return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin]; } catch (e) { return admin; } }
+  function allProducts() { let admin = safeJSON(PRODUCT_KEY, []); try { return getProducts(); } catch (e) { return admin; } }
   function isRubber(product) { return String(product?.category || "").toLowerCase() === "rubbers"; }
   function maxThickness(product) { return product.maxThickness || product.thickness || "MAX"; }
   function imageMarkup(product) { if (typeof productArtwork === "function") return productArtwork(product); if (product.image) { const fb = product.fallbackImage ? `this.onerror=null;this.src='${product.fallbackImage}';` : `this.onerror=null;this.style.display='none';`; return `<img src="${product.image}" alt="${product.name}" loading="lazy" referrerpolicy="no-referrer" onerror="${fb}">`; } return ""; }
@@ -20071,7 +20072,7 @@ document.addEventListener("DOMContentLoaded", () => {
       admin = [];
     }
     try {
-      return [...(typeof seedProducts !== "undefined" ? seedProducts : []), ...admin];
+      return getProducts();
     } catch (error) {
       return admin;
     }
@@ -21314,7 +21315,7 @@ document.addEventListener("DOMContentLoaded", () => {
     orders: "ttw-supabase-migration-backup-orders-v1",
     content: "ttw-supabase-migration-backup-content-v1"
   };
-  const SYNC_KEYS = new Set([PRODUCT_KEY, CONTENT_KEY]);
+  const SYNC_KEYS = new Set([CONTENT_KEY]);
   const TABLES = {
     products: "ttw_products",
     orders: "ttw_orders",
@@ -21327,6 +21328,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let nativeSetItem = null;
   let nativeRemoveItem = null;
   let realtimeChannel = null;
+  let lastProductSnapshot = null;
+  let productPullSequence = 0;
 
   function readJSON(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
@@ -21351,7 +21354,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setLocal(key, value) {
     applyingCloud = true;
-    try { (nativeSetItem || Storage.prototype.setItem).call(localStorage, key, JSON.stringify(value)); }
+    const encoded = JSON.stringify(value);
+    if (key === PRODUCT_KEY) {
+      window.ttwCloudProductSnapshot = value;
+      if (encoded === lastProductSnapshot) { applyingCloud = false; return; }
+      lastProductSnapshot = encoded;
+    }
+    try { (nativeSetItem || Storage.prototype.setItem).call(localStorage, key, encoded); }
+    catch (error) { if (key !== PRODUCT_KEY) throw error; console.warn("Catalogue cache unavailable; using live in-memory data", error); }
     finally { applyingCloud = false; }
     rerender(key);
   }
@@ -21476,10 +21486,17 @@ document.addEventListener("DOMContentLoaded", () => {
   async function pullProducts() {
     const sb = ensureClient();
     if (!sb) return [];
-    const { data, error } = await sb.from(TABLES.products).select("id,data,updated_at").eq("site_id", SITE_ID).order("updated_at", { ascending: true });
-    if (error) throw error;
-    const products = (data || []).map(row => ({ id: row.id, ...(row.data || {}) }));
-    setLocal(PRODUCT_KEY, products);
+    const sequence = ++productPullSequence;
+    const rows = [];
+    const size = 500;
+    for (let offset = 0; ; offset += size) {
+      const { data, error } = await sb.from(TABLES.products).select("id,data,updated_at").eq("site_id", SITE_ID).order("id", { ascending: true }).range(offset, offset + size - 1);
+      if (error) throw error;
+      rows.push(...(data || []));
+      if (!data || data.length < size) break;
+    }
+    const products = rows.map(row => ({ ...(row.data || {}), id: row.id }));
+    if (sequence === productPullSequence) setLocal(PRODUCT_KEY, products);
     return products;
   }
 
@@ -21525,9 +21542,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function syncProductsToCloud(products) {
     const sb = ensureClient();
-    if (!sb) return;
+    if (!sb) throw new Error("Supabase is not configured");
     const session = await getSession();
-    if (!session?.user) return;
+    if (!session?.user) throw new Error("Please sign in as admin before importing products");
     const source = Array.isArray(products) ? products : [];
     const clean = [];
     for (const product of source) clean.push(await uploadProductImage(product));
@@ -21546,7 +21563,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Production safety: bulk sync is UPSERT-only.
     // A stale browser must never delete cloud products just because its local list is incomplete.
-    setLocal(PRODUCT_KEY, clean);
+    await pullProducts();
     status("connected", "Products synced with Supabase");
   }
 
@@ -21727,7 +21744,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof renderAdminProducts === "function") renderAdminProducts();
         if (typeof renderHomeProducts === "function") renderHomeProducts();
         if (typeof renderBrandProducts === "function") renderBrandProducts();
-        if (typeof forceRenderProducts === "function") forceRenderProducts();
+        if (typeof window.forceRenderProducts === "function") window.forceRenderProducts();
         document.dispatchEvent(new CustomEvent("ttw:cloud-products-updated"));
       }
       if (key === ORDER_KEY) {
@@ -21857,6 +21874,7 @@ document.addEventListener("DOMContentLoaded", () => {
     signIn,
     signOut,
     saveProduct,
+    importProducts: syncProductsToCloud,
     deleteProduct,
     saveOrder,
     updateOrder,
@@ -21885,6 +21903,16 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   document.addEventListener("DOMContentLoaded", init);
+  let refreshing = false;
+  async function refreshCatalogue() {
+    if (refreshing || document.visibilityState === "hidden" || !hasConfig()) return;
+    refreshing = true;
+    try { await pullProducts(); } catch (error) { console.warn("Catalogue refresh failed", error); } finally { refreshing = false; }
+  }
+  window.addEventListener("focus", refreshCatalogue);
+  window.addEventListener("pageshow", refreshCatalogue);
+  document.addEventListener("visibilitychange", refreshCatalogue);
+  setInterval(refreshCatalogue, 30000);
 })();
 
 
@@ -22536,9 +22564,7 @@ document.addEventListener("DOMContentLoaded", () => {
 (function () {
   const BRAND_PAGES = new Set(["joola","tibhar","butterfly","stiga","dhs","yinhe","xiom","andro","dawei"]);
   const seed = (typeof seedProducts !== "undefined" ? seedProducts : []);
-  const byId = new Map(seed.map(product => [String(product.id), product]));
   const keyOf = product => `${String(product?.brand || "").trim().toLowerCase()}::${String(product?.name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}`;
-  const byKey = new Map(seed.map(product => [keyOf(product), product]));
   const html = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const money = value => { try { return new Intl.NumberFormat("en-IN", { style:"currency", currency:"INR", maximumFractionDigits:0 }).format(Number(value || 0)); } catch (e) { return `₹${Number(value || 0).toLocaleString("en-IN")}`; } };
   const cap = value => String(value || "").replace(/-/g," ").replace(/\b\w/g, c => c.toUpperCase());
@@ -22546,7 +22572,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function adminRaw() {
     let rows = [];
-    try { rows = JSON.parse(localStorage.getItem("ttw-admin-products") || localStorage.getItem("table-tennis-wala-admin-products") || "[]"); } catch (_) { rows = []; }
+    try { rows = getAdminProducts(); } catch (_) { rows = []; }
     return Array.isArray(rows) ? rows : [];
   }
 
@@ -22584,19 +22610,19 @@ document.addEventListener("DOMContentLoaded", () => {
     cloudById.forEach(product => {
       // Unknown JOOLA rows are intentionally blocked so removed zero-price sheet items
       // cannot be resurrected by stale browser data.
-      if (String(product.brand || "").toLowerCase() === "joola") return;
+      if (String(product.brand || "").toLowerCase() === "joola" && !product.updatedFromAdmin && product.adminSource !== "custom") return;
       const id = String(product.id);
       const key = keyOf(product);
       if (ids.has(id) || keys.has(key)) return;
       ids.add(id); keys.add(key); result.push(performanceImageProduct(product));
     });
-    return result;
+    return result.filter(p => !p.hidden && p.category !== "hidden" && Number(p.price) > 0).map(p => ({...p, features: Array.isArray(p.features) ? p.features.map(f => /^MRP\s*:/i.test(f) ? `MRP: ${money(p.mrp || p.price)}` : /^(Website price|Our price|Selling price)\s*:/i.test(f) ? `Website price: ${money(p.price)}` : f) : []}));
   }
 
   // Replace the global getter used by the main catalogue with a deduplicated source.
   try { getProducts = canonicalProducts; } catch (_) {}
   window.ttwCanonicalProducts = canonicalProducts;
-  window.ttwCanonicalProductById = id => byId.get(String(id)) || canonicalProducts().find(p => String(p.id) === String(id));
+  window.ttwCanonicalProductById = id => canonicalProducts().find(p => String(p.id) === String(id));
 
   function urlCategory() {
     const raw = new URLSearchParams(location.search).get("category");
@@ -22703,9 +22729,9 @@ document.addEventListener("DOMContentLoaded", () => {
   window.forceRenderProducts = function () { renderCanonicalGrid(); };
   try { renderBrandProducts = renderCanonicalGrid; } catch (_) {}
 
-  function fixOneCard(card) {
+  function fixOneCard(card, currentById) {
     const id = card?.dataset?.productCard;
-    const product = byId.get(String(id)) || canonicalProducts().find(p => String(p.id) === String(id));
+    const product = currentById.get(String(id));
     if (!product) { card?.remove(); return; }
     const hardCategory = urlCategory();
     if (hardCategory && canonicalCategory(product) !== hardCategory) { card.remove(); return; }
@@ -22714,7 +22740,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     card.dataset.canonicalCategory = canonicalCategory(product);
     card.dataset.canonicalBrand = String(product.brand || "").toLowerCase();
-    const name = card.querySelector(".product-name"); if (name) name.textContent = product.name;
+    const name = card.querySelector(".product-name"); if (name && name.textContent !== product.name) name.textContent = product.name;
     const image = card.querySelector(".product-visual img");
     if (image) {
       const correct = product.image || product.originalImage || product.fallbackImage;
@@ -22725,7 +22751,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const oldPrice = card.querySelector(".product-price"); if (oldPrice) oldPrice.remove();
     let pricing = card.querySelector(".product-pricing");
     if (!pricing) { pricing = document.createElement("div"); const top = card.querySelector(".product-topline"); (top || card.querySelector(".product-info"))?.appendChild(pricing); }
-    if (pricing) pricing.outerHTML = pricingMarkup(product);
+    if (pricing && pricing.outerHTML !== pricingMarkup(product)) pricing.outerHTML = pricingMarkup(product);
     card.querySelectorAll("[data-add-product],[data-buy-now-product]").forEach(btn => {
       btn.dataset[btn.hasAttribute("data-add-product") ? "addProduct" : "buyNowProduct"] = product.id;
       if (product.outOfStock) { btn.disabled = true; btn.setAttribute("aria-disabled","true"); if (btn.hasAttribute("data-add-product")) btn.textContent="Out of stock"; }
@@ -22738,7 +22764,8 @@ document.addEventListener("DOMContentLoaded", () => {
     sanitizePending = true;
     requestAnimationFrame(() => {
       sanitizePending = false;
-      document.querySelectorAll("#brandProductGrid [data-product-card], #homeProductGrid [data-product-card]").forEach(fixOneCard);
+      const currentById = new Map(canonicalProducts().map(p => [String(p.id), p]));
+      document.querySelectorAll("#brandProductGrid [data-product-card], #homeProductGrid [data-product-card]").forEach(card => fixOneCard(card, currentById));
     });
   }
 
@@ -22746,7 +22773,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const root = document.getElementById("productDetail");
     if (!root) return;
     const id = new URLSearchParams(location.search).get("id");
-    const product = byId.get(String(id)) || canonicalProducts().find(p => String(p.id) === String(id));
+    const product = canonicalProducts().find(p => String(p.id) === String(id));
     if (!product) {
       root.innerHTML = `<div class="product-not-found"><span class="eyebrow">Product details</span><h1>Product not found.</h1><p>This product has been removed from the active catalogue.</p><a class="button dark-btn" href="products.html">Back to products</a></div>`;
       return;
@@ -22768,12 +22795,14 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>`;
   }
 
+  document.addEventListener("ttw:cloud-products-updated", () => { renderCanonicalGrid(); renderCanonicalDetail(); sanitizeGrid(); });
+
   // OOS protection and product identity protection before older document handlers.
   window.addEventListener("click", event => {
     const trigger = event.target.closest?.("[data-add-product],[data-buy-now-product]");
     if (!trigger) return;
     const id = trigger.dataset.addProduct || trigger.dataset.buyNowProduct;
-    const product = byId.get(String(id));
+    const product = canonicalProducts().find(p => String(p.id) === String(id));
     if (product?.outOfStock) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation(); return; }
   }, true);
 
@@ -23172,8 +23201,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     localStorage.setItem(MIGRATION_KEY, "done");
-    saveAdminProducts(cleaned);
-    console.info(`TTW catalogue maintenance: ${removed} exact duplicate record(s) removed; XIOM racket case images corrected.`);
+    // Do not upload an entire browser snapshot: that could overwrite newer owner prices.
+    console.info("TTW catalogue maintenance: automatic bulk write disabled; image corrections remain in the storefront.");
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -23453,3 +23482,17 @@ document.addEventListener("DOMContentLoaded", () => {
     [0,120,450].forEach(ms => setTimeout(prioritizeDetailImage, ms));
   });
 })();
+
+/* Live catalogue prices for standard items already in the cart. */
+document.addEventListener("ttw:cloud-products-updated", () => {
+  const prices = new Map(getProducts().map(p => [String(p.id), p]));
+  let changed = false;
+  for (const item of state.cart) {
+    if (item.custom) continue;
+    const p = prices.get(String(item.productId || item.id));
+    if (p && Number.isFinite(Number(p.price)) && Number(item.price) !== Number(p.price)) {
+      item.price = Number(p.price); changed = true;
+    }
+  }
+  if (changed) { saveCart(); renderCart(); renderCheckoutPage(); }
+});

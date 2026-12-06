@@ -1,0 +1,10 @@
+Table Tennis Wala — original website: search and live catalogue price correction
+
+Upload the extracted ZIP contents to the original GitHub repository root. Redeploy on Vercel. No database migration is included or required by these code changes.
+
+Changes: all 17 page headers have a search control that opens a responsive product search dialog. Results use the current catalogue and link directly to product detail pages. Existing catalogue filters are retained.
+Supabase records override the bundled catalogue by exact product ID. Legacy seed-first lookups are removed from product helpers. Product refresh updates cards, detail prices, suggestions and custom builder selections; ordinary existing cart items are repriced on a successful refresh. Realtime subscription is retained, with a 30-second visible-page polling fallback and focus/pageshow refresh. Local storage quota failure does not prevent live catalogue rendering. Automatic bulk catalogue writeback is disabled to avoid stale prices overwriting the database; explicit imports remain available. Historical orders and already-built custom bundles are not repriced.
+
+Validation: local JavaScript syntax checks; all HTML navbar search references and original asset preservation; mocked Supabase tests of product read, changed-price refresh, authenticated single product write, catalogue and detail price markup. Browser navigation was blocked by the local test environment; no authenticated production login, live order or real database edit was performed.
+
+After deployment: edit an existing product in admin, save, and open its product page in an incognito window. Confirm MRP, selling price, discount, and search result. Revert the test edit if needed. If it still fails, check the product row in public.ttw_products for the matching site_id and id, verify its data.price and data.mrp, and check anonymous SELECT/admin UPDATE permissions without disabling RLS.
